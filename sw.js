@@ -1,5 +1,5 @@
 /* keeps the app on the phone so it opens without a signal */
-const V='styx-3',FILES=['./','landing.jpg','crossing.mp4','stone.jpg','bones.png','bones-shade.png','letter-n.png','letter-e.png','letter-s.png','letter-w.png','icon-180.png','app.webmanifest'],CSS='https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap';
+const V='styx-4',FILES=['./','landing.jpg','crossing.mp4','stone.jpg','bones.png','bones-shade.png','letter-n.png','letter-e.png','letter-s.png','letter-w.png','apple-touch-icon.png','app.webmanifest'],CSS='https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&display=swap';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(V);await c.addAll(FILES);
   try{const r=await fetch(CSS);await c.put(CSS,r.clone());for(const m of (await r.text()).matchAll(/url\((https:[^)]+)\)/g))await c.add(m[1])}catch(e){}
