@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Styx compass</title>
-<meta name="claude:search" content="An iPhone app page in three parts: a landing screen with a hooded ferryman figure and two hooded rats in a moonlit graveyard, a short film started by the button To the river of the dead, and a compass. The compass is a gothic iron ring on a cracked standing stone whose skeleton hand always points toward one saved spot, the river Styx, with the distance above and the bearing below in carved letters. It finds the phone's position on its own, turns with the phone's compass and plays a slow, dark piano theme. Also known as a homing compass, memento mori compass or direction finder.">
+<meta name="claude:search" content="An iPhone app page in three parts: a landing screen with a hooded ferryman figure and two hooded rats in a moonlit graveyard, a short film started by the button To the river of the dead, and a compass. The compass is carved into a leaning, mossy standing stone on a misty hillside above a dark river: its skeleton hand always points toward one saved spot, the river Styx, with the distance in the sky above and the bearing below in carved letters. It finds the phone's position on its own, turns with the phone's compass and plays a slow, dark piano theme. Also known as a homing compass, memento mori compass or direction finder.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,28 +25,21 @@ canvas,img{display:block}
 
 /* ---- compass: everything is measured in units of the artwork, --u is one unit on this screen ---- */
 #stage{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh;overflow:hidden;
- --vh:100vh;--vh:100dvh;--W:900;--H:1520;--cx:450;--cy:698;
- --u:min(max(100vw/690,var(--vh)/1520),var(--vh)/1290);
- --top:calc(-1*min((1520*var(--u) - var(--vh))/2,110*var(--u)))}
-#scene{position:absolute;left:calc(50% - var(--cx)*var(--u));top:var(--top);width:calc(var(--W)*var(--u));height:calc(var(--H)*var(--u));background:url(scene-tall.jpg) 0 0/100% 100%}
-#hub{position:absolute;left:50%;top:calc(var(--top) + var(--cy)*var(--u));width:0;height:0}
-#far{display:none}
-@media (min-aspect-ratio:7/10){
- #stage{--W:1360;--H:1157;--cx:679;--cy:578;--u:min(100vw/740,var(--vh)/1010);--top:calc(-1*min((1157*var(--u) - var(--vh))/2,58*var(--u)))}
- #scene{background-image:url(scene-wide.jpg);-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
- #far{display:block;position:absolute;inset:-40px;background:url(scene-wide.jpg) 50% 30%/cover;filter:blur(24px) brightness(.55)}
-}
-#hub>*{position:absolute}
-.cut{left:0;transform:translate(-50%,-50%)}
-#dist{top:calc(-433*var(--u))}#dlab{top:calc(-338*var(--u))}#brg{top:calc(372*var(--u))}
-#status{top:calc(412*var(--u));transform:translate(-50%,0)}
-#card,.pt,#hand,#shade{will-change:transform}
-#card{left:calc(-240*var(--u));top:calc(-240*var(--u));width:calc(480*var(--u));height:calc(480*var(--u))}
-.pt{left:0;top:0}
-#shadebox{left:calc(7*var(--u));top:calc(10*var(--u));opacity:.8}
-#shade{position:absolute;left:calc(-65*var(--u));top:calc(-260*var(--u));width:calc(168*var(--u));height:calc(446*var(--u));transform-origin:calc(65*var(--u)) calc(260*var(--u))}
-#hand{left:calc(-45*var(--u));top:calc(-240*var(--u));width:calc(128*var(--u));height:calc(406*var(--u));transform-origin:calc(45*var(--u)) calc(240*var(--u))}
-#go{left:0;top:calc(575*var(--u));transform:translate(-50%,-50%);min-height:52px;padding:0 24px;white-space:nowrap;cursor:pointer;color:#e2d8c8;font:500 21px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;background:#0b0e12f2;border:2px solid #7d7468;border-radius:2px;box-shadow:0 0 0 4px #0b0e12,0 0 0 5px #4a453e,0 8px 24px #000}
+ --vh:100vh;--vh:100dvh;--u:min(max(100vw/887,var(--vh)/1774),var(--vh)/1560)}
+#far{position:absolute;inset:-40px;background:url(stone.jpg) 50% 30%/cover;filter:blur(26px) brightness(.5)}
+#scene{position:absolute;left:calc(50% - 443.5*var(--u));top:calc(-1*max(0px,min(1774*var(--u) - var(--vh),190*var(--u))));width:calc(887*var(--u));height:calc(1774*var(--u))}
+#view{position:absolute;inset:0;background:url(stone.jpg) 0 0/100% 100%}
+@media (min-aspect-ratio:58/100){#view{-webkit-mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000);mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000)}}
+#scene>*{position:absolute}
+.cut{left:50%;transform:translate(-50%,-50%)}
+#dist{top:calc(306*var(--u))}#dlab{top:calc(402*var(--u))}#brg{top:calc(1610*var(--u))}
+#status{top:calc(1636*var(--u));transform:translate(-50%,0)}
+.pt,#hand,#shade{will-change:transform}
+.pt{left:calc(342*var(--u));top:calc(1117*var(--u));width:calc(84*var(--u));margin:calc(-42*var(--u)) 0 0 calc(-42*var(--u));filter:drop-shadow(0 1px 1px #000c)}
+#hand{left:calc(292*var(--u));top:calc(916*var(--u));width:calc(124*var(--u));height:calc(414*var(--u));transform-origin:calc(50*var(--u)) calc(201*var(--u))}
+#shadebox{left:calc(277*var(--u));top:calc(904*var(--u));opacity:.85} /* light falls from the upper left whichever way the hand turns */
+#shade{position:absolute;left:0;top:0;width:calc(164*var(--u));height:calc(454*var(--u));transform-origin:calc(70*var(--u)) calc(221*var(--u))}
+#go{left:50%;top:calc(1490*var(--u));transform:translate(-50%,-50%);min-height:52px;padding:0 24px;white-space:nowrap;cursor:pointer;color:#e2d8c8;font:500 21px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;background:#0b0e12f2;border:2px solid #7d7468;border-radius:2px;box-shadow:0 0 0 4px #0b0e12,0 0 0 5px #4a453e,0 8px 24px #000}
 #go[hidden]{display:none}
 #go:active{filter:brightness(1.35)}
 button:focus-visible{outline:2px solid #c9402c;outline-offset:4px}
@@ -76,13 +69,12 @@ button:focus-visible{outline:2px solid #c9402c;outline-offset:4px}
 </section>
 </div>
 <main id="stage">
-<div id="far"></div><div id="scene"></div>
-<div id="hub">
+<div id="far"></div>
+<div id="scene"><div id="view"></div>
 <div id="dist" class="cut"></div><div id="dlab" class="cut"></div>
-<canvas id="card" aria-hidden="true"></canvas>
-<div id="N" class="pt" aria-hidden="true"></div><div id="E" class="pt" aria-hidden="true"></div><div id="S" class="pt" aria-hidden="true"></div><div id="West" class="pt" aria-hidden="true"></div>
-<div id="shadebox" aria-hidden="true"><img id="shade" src="shade.png" alt=""></div>
-<img id="hand" src="hand.png" alt="Skeleton hand pointing to the Styx">
+<img id="N" class="pt" src="letter-n.png" alt=""><img id="E" class="pt" src="letter-e.png" alt=""><img id="S" class="pt" src="letter-s.png" alt=""><img id="West" class="pt" src="letter-w.png" alt="">
+<div id="shadebox" aria-hidden="true"><img id="shade" src="bones-shade.png" alt=""></div>
+<img id="hand" src="bones.png" alt="Skeleton hand pointing to the Styx">
 <div id="brg" class="cut"></div><div id="status" class="cut" role="status"></div>
 <button id="go" hidden>Wake the compass</button>
 </div>
@@ -115,33 +107,33 @@ function relief(img,n,r){ // brightness of the photo, evened out so only its rea
   const sd=Math.sqrt(v/l.length);for(let i=0;i<l.length;i++)l[i]/=sd;return l;
 }
 const mir=v=>{v&=1023;return v>511?1023-v:v};
-const FONT='"EB Garamond",Georgia,serif',PALE=[214,203,186],RED=[196,40,28];
-const unit=()=>$('hand').getBoundingClientRect&&parseFloat(getComputedStyle($('card')).width)/480;
+const FONT='"EB Garamond",Georgia,serif',PALE=[208,203,192],RED=[186,66,46];
+const unit=()=>parseFloat(getComputedStyle($('scene')).width)/887;
 const mask=mk(1,1);
 /* lines: [[text,size],...] per line; ls: letter spacing; bar: tapered rules left and right */
 function carve(cv,lines,o={}){
   const u=unit(),k=u*Math.min(3,Math.max(2,devicePixelRatio||1)),m=mask.getContext('2d',{willReadFrequently:true}),ls=o.ls||0;
   const set=s=>{m.font=`500 ${s*k}px ${FONT}`};
   const width=l=>l.reduce((w,[t,s])=>{set(s);return w+[...t].reduce((a,c)=>a+m.measureText(c).width+ls*s*k,0)},0);
-  let W0=Math.max(...lines.map(width)),fit=Math.min(1,(o.max||690)*k/W0);if(fit<1){lines=lines.map(l=>l.map(([t,s])=>[t,s*fit]));W0*=fit}
-  const top=Math.max(...lines[0].map(l=>l[1]))*k,px=top,lh=px*1.12,D=Math.max(1,Math.round(px*.035)),bar=o.bar?150*k:0,pad=Math.ceil(px*.22)+D;
+  let W0=Math.max(...lines.map(width)),fit=Math.min(1,(o.max||690)*k/W0);if(fit<1){lines=lines.map(l=>l.map(([t,s,up])=>[t,s*fit,(up||0)*fit]));W0*=fit}
+  const top=Math.max(...lines[0].map(l=>l[1]))*k,px=top,lh=px*1.12,D=Math.max(1,Math.round(px*.02)),bar=o.bar?150*k:0,pad=Math.ceil(px*.22)+D;
   const W=Math.ceil(W0+bar*2)+pad*2,H=Math.ceil(px*.98+lh*(lines.length-1))+pad*2;
   mask.width=W;mask.height=H;m.fillStyle='#fff';m.textAlign='left';
-  lines.forEach((l,i)=>{let x=(W-width(l)+ls*l[0][1]*k)/2;for(const [t,s] of l){set(s);for(const c of t){m.fillText(c,x,pad+lh*i+px*.76);x+=m.measureText(c).width+ls*s*k}}});
+  lines.forEach((l,i)=>{let x=(W-width(l)+ls*l[0][1]*k)/2;for(const [t,s,up] of l){set(s);for(const c of t){m.fillText(c,x,pad+lh*i+px*.76-(up||0)*k);x+=m.measureText(c).width+ls*s*k}}});
   if(o.bar){const y=pad+px*.52,h=1.7*k;for(const d of [-1,1]){const a=W/2+d*(W0/2+18*k),b=a+d*122*k;m.beginPath();m.moveTo(a,y-h);m.lineTo(b,y);m.lineTo(a,y+h);m.fill()}}
   const img=m.getImageData(0,0,W,H),d=img.data,A=new Float32Array(W*H);for(let i=0;i<A.length;i++)A[i]=d[i*4+3]/255;
-  const r=Math.max(1,Math.round(px*.014)),h=blur(blur(A,W,H,r),W,H,r),big=Math.min(1,px/260),sc=px>150?.9:1.4,[tr,tg,tb]=o.tint||PALE;
+  const r=Math.max(1,Math.round(px*.014)),h=blur(blur(A,W,H,r),W,H,r),big=Math.min(1,px/260),sc=px>150?1.5:1.7,[tr,tg,tb]=o.tint||PALE;
   const sx=(lines[0][0][0].length*83)|0,at=(x,y)=>mir(y*sc|0)*Z+mir((x*sc|0)+sx);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,p=i*4;if(A[i]<.01||!x||!y||x===W-1||y===H-1){d[p+3]=0;continue}
-    const g=grain[at(x,y)],tx=(grain[at(x+2,y)]-g)*.34*big,ty=(grain[at(x,y+2)]-g)*.34*big;
+    const g=grain[at(x,y)],tx=(grain[at(x+2,y)]-g)*.13*big,ty=(grain[at(x,y+2)]-g)*.13*big;
     let nx=(h[i-1]-h[i+1])*r*2.3-tx,ny=(h[i-W]-h[i+W])*r*2.3-ty;const q=1/Math.sqrt(nx*nx+ny*ny+1);nx*=q;ny*=q;
-    const l=Math.max(0,-.5*nx-.66*ny+.56*q),rim=step(.98,.62,h[i]),s=(.10+1.12*l+.55*l**8+.16*rim*l)*(1+.17*big*Math.max(-2.4,Math.min(1.8,g)))*(1-.7*step(-1.5,-3.2,g))*(1.08-.3*(y-pad)/H);
+    const l=Math.max(0,-.5*nx-.66*ny+.56*q),rim=step(.98,.62,h[i]),s=(.10+1.12*l+.55*l**8+.16*rim*l)*(1+.2*big*Math.max(-2.4,Math.min(1.8,g)))*(1-.7*step(-1.5,-3.2,g))*(1.08-.3*(y-pad)/H);
     d[p]=tr*s;d[p+1]=tg*s;d[p+2]=tb*s;d[p+3]=255*Math.min(1,A[i]*1.25);
   }
   const face=mk(W,H),f=face.getContext('2d');f.putImageData(img,0,0);
-  const side=mk(W,H),e=side.getContext('2d');e.drawImage(face,0,0);e.globalCompositeOperation='source-in';e.fillStyle='#050403';e.fillRect(0,0,W,H);
-  cv.width=W;cv.height=H;const c=cv.getContext('2d');c.shadowColor='#000';c.shadowBlur=px*.12;c.shadowOffsetX=px*.02;c.shadowOffsetY=px*.05;c.drawImage(side,D*.6,D);c.drawImage(side,D*.6,D);c.shadowColor='transparent';
+  const side=mk(W,H),e=side.getContext('2d');e.drawImage(face,0,0);e.globalCompositeOperation='source-in';e.fillStyle='#17181b';e.fillRect(0,0,W,H);
+  cv.width=W;cv.height=H;const c=cv.getContext('2d');c.shadowColor='#000c';c.shadowBlur=px*.14;c.shadowOffsetX=px*.015;c.shadowOffsetY=px*.04;c.drawImage(side,D*.6,D);c.shadowColor='transparent';
   for(let i=D;i>0;i--)c.drawImage(side,i*.6,i);c.drawImage(face,0,0);
   const z=u/k;cv.style.width=W*z+'px';cv.style.height=H*z+'px';
 }
@@ -154,29 +146,20 @@ function cut(id,say,make,key){
 }
 function wrap(text,n){let r=fold(text,n),k=n;while(k>12){const t=fold(text,--k);if(t.length>r.length)break;r=t}return r} // even line lengths, no lone last word
 function fold(text,n){const out=[];let l='';for(const w of text.split(' ')){if(l&&(l+' '+w).length>n){out.push(l);l=w}else l=l?l+' '+w:w}out.push(l);return out}
-const setDist=(n,u)=>cut('dist',n+(u?' '+u.toLowerCase():''),c=>carve(c,[u?[[n,172],[' ',60],[u,95]]:[[n,172]]],{max:650}));
-const setBrg=t=>cut('brg',t,c=>carve(c,[[[t.toUpperCase(),43]]],{ls:.055,max:620}));
+const setDist=(n,u)=>cut('dist',n+(u?' '+u.toLowerCase():''),c=>carve(c,[u?[[n,168],[' ',90],[u,68,24]]:[[n,168]]],{max:640}));
+const setBrg=t=>cut('brg',t,c=>carve(c,[[[t.toUpperCase(),49]]],{ls:.05,max:690}));
 function status(t,c){
-  const s=t.length>70?34:t.length>32?41:49,lines=wrap(t.toUpperCase(),s===49?40:s===41?30:36);
-  cut('status',t,v=>carve(v,lines.map(l=>[[l,s]]),{ls:.03,max:630,tint:c==='ok'||c==='warn'?RED:PALE}),c);
-}
-function ticks(){
-  const c=$('card'),n=Math.round(480*unit()*Math.min(3,Math.max(2,devicePixelRatio||1)));c.width=c.height=n;const x=c.getContext('2d');x.setTransform(n/480,0,0,n/480,n/2,n/2);
-  for(let i=0;i<24;i++){x.save();x.rotate(i*15*rad);const q=i%6===0,a=q?-203:-195,b=q?-228:-221;
-    const bar=(dx,w,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(dx-w*.35,a);x.lineTo(dx-w,b);x.lineTo(dx+w,b);x.lineTo(dx+w*.35,a);x.fill()};
-    x.shadowColor='#000';x.shadowBlur=n/160;x.shadowOffsetY=n/320;bar(0,2.6,'#1a1510');x.shadowColor='transparent';bar(0,2.1,'#8d7c66');bar(-.5,1.1,'#d2c2a8');x.restore()}
+  const s=t.length>70?33:t.length>32?39:45,lines=wrap(t.toUpperCase(),s===45?40:s===39?32:40);
+  cut('status',t,v=>carve(v,lines.map(l=>[[l,s]]),{ls:.05,max:710,tint:c==='ok'||c==='warn'?RED:PALE}),c);
 }
 const PTS=[['N',0],['E',90],['S',180],['West',270]];
-function redraw(){
-  ticks();for(const [id] of PTS){const el=$(id);if(!el.firstChild)el.append(mk(1,1));carve(el.firstChild,[[[id[0],104]]],{tint:id==='N'?RED:PALE})}
-  for(const [id,c] of Object.entries(cuts))if(c.say)c.make($(id).lastChild);place();
-}
+function redraw(){for(const [id,c] of Object.entries(cuts))if(c.say)c.make($(id).lastChild);place()}
 
 /* ---------- motion ---------- */
 const now={d:0,a:0},still=matchMedia('(prefers-reduced-motion:reduce)').matches;let want=0,last=0;
 function place(){
-  const u=unit();$('card').style.transform=`rotate(${now.d}deg)`;$('hand').style.transform=$('shade').style.transform=`rotate(${now.a}deg)`;
-  for(const [id,a] of PTS){const r=(a+now.d)*rad,x=Math.sin(r)*157*u,y=-Math.cos(r)*157*u;$(id).style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`} // letters stay upright as the ring turns
+  const u=unit();$('hand').style.transform=$('shade').style.transform=`rotate(${now.a}deg) scale(.95)`;
+  for(const [id,a] of PTS){const r=(a+now.d)*rad;$(id).style.transform=`translate(${Math.sin(r)*136*u}px,${-Math.cos(r)*136*u}px) rotate(${40*Math.sin(2*r)}deg)`} // letters lean with the ring but never turn upside down
 }
 function paint(){if(!want)want=requestAnimationFrame(frame)}
 function frame(t){
@@ -337,7 +320,7 @@ for(const x of['click','touchend'])document.addEventListener(x,()=>{if(music.idl
 $('go').addEventListener('click',wake);
 
 /* ---------- start ---------- */
-setDist('...','');cut('dlab','to the Styx',c=>carve(c,[[['TO THE STYX',38]]],{ls:.2,bar:true,max:700}));status('Seeking your place among the living...');
+setDist('...','');cut('dlab','to the Styx',c=>carve(c,[[['TO THE STYX',38]]],{ls:.3,bar:true,max:700}));status('Seeking your place among the living...');
 const fonts=document.fonts.load('500 40px "EB Garamond"','0A').catch(()=>{});
 {const i=new Image();i.onload=async()=>{grain=relief(i,Z,22);await Promise.race([fonts,new Promise(r=>setTimeout(r,1500))]);redraw();fonts.then(redraw)};i.src=STONE}
 let seen='';addEventListener('resize',()=>{const s=unit().toFixed(3);if(s!==seen){seen=s;if(grain)redraw()}});
