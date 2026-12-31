@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Styx compass</title>
+<meta name="claude:search" content="A grim, near-black compass page where the skeletal hand of Death, in a torn sleeve, always points toward one saved spot, the river Styx, with the distance to it in large figures and the bearing below. It finds the phone's position on its own, turns with the phone's compass and plays a slow, dark background score. Drawn as a cracked stone dial with a worn Greek key border. Also known as a homing compass, memento mori compass or direction finder.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Styx">
+<meta name="theme-color" content="#030303">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030303;--ink:#cfc6b2;--bone:#b3a88f;--soft:#8b806d;--blood:#a3160e;--line:#2a2320}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color-scheme:dark;color:var(--ink);font:17px/1.5 "IM Fell English",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+background:radial-gradient(110% 45% at 50% 104%,#2b0503 0%,transparent 70%),radial-gradient(80% 45% at 50% 36%,#15110f 0%,transparent 75%),var(--bg);
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* dirt over everything */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.2;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .46 0 0 0 0 .4 0 0 0 1.6 -.6'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{overflow-x:clip;position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:12px}
+header{text-align:center}
+h1{font:400 clamp(44px,13vw,60px)/1 "Pirata One",serif;margin:0;color:var(--ink);text-shadow:0 3px 0 #000,0 0 26px #7a0d0688}
+.sub{font-style:italic;color:var(--soft)}
+.dialwrap{position:relative;width:min(90vw,440px);aspect-ratio:1}
+.dialwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#dial,#hand{will-change:transform;transition:transform .12s linear}
+.dialwrap .lub{inset:-9px auto auto calc(50% - 10px);width:20px;height:24px;z-index:2}
+.dist{text-align:center;line-height:1}
+#dist{font:400 clamp(54px,17vw,84px)/1 "Pirata One",serif;color:#e2d8c0;text-shadow:0 3px 0 #000,0 0 30px #8a100877;font-variant-numeric:lining-nums}
+.lab{font-size:19px;color:var(--bone);font-style:italic;margin-top:4px}
+#brg{color:var(--soft);font-size:17px;min-height:1.5em}
+#status{min-height:3em;text-align:center;color:var(--bone);font-size:18px;font-style:italic;max-width:34ch}
+#status.ok{color:#e4442f}
+#status.warn{color:#cf7a62}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{font:400 21px "Pirata One",serif;min-height:50px;padding:0 26px;border-radius:2px;cursor:pointer;color:#e2d8c0;background:linear-gradient(#4a0c07,#1c0402);border:1px solid #651509}
+button.ghost{background:#0a0807;color:var(--bone);border-color:var(--line);font-size:18px;min-height:46px;padding:0 18px}
+button[hidden]{display:none}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #d33a22;outline-offset:3px}
+details{width:100%;border:1px solid var(--line);background:#080605;border-radius:2px;padding:2px 16px;margin-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--bone)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:6px 0 12px}
+.f .w{grid-column:1/-1}
+label{display:flex;flex-direction:column;font-size:15px;color:var(--soft);gap:4px}
+input{font:16px Georgia,serif;color:var(--ink);background:#030303;border:1px solid var(--line);border-radius:2px;padding:10px;min-height:44px;width:100%}
+p.note{font-size:15px;color:var(--soft);margin:10px 0 12px}
+.ash{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ash i{position:absolute;top:-10px;width:3px;height:2px;background:#8a8276;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}12%{opacity:.45}100%{transform:translate(var(--dx),105vh) rotate(300deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#dial,#hand{transition:none}.ash{display:none}}
+</style>
+</head>
+<body>
+<div class="ash" id="ash" aria-hidden="true"></div>
+<main>
+<header>
+<h1>Styx</h1>
+<div class="sub" id="tname">The way to the river of the dead</div>
+</header>
+
+<div class="dialwrap" role="img" aria-label="Compass dial with a skeletal hand pointing to the destination">
+<svg class="lub" viewBox="0 0 20 24" aria-hidden="true"><path d="M3 1l7 3 7-3-2 9-5 13-5-12z" fill="#a3160e" stroke="#000"/></svg>
+<svg id="dial" viewBox="0 0 400 400" aria-hidden="true">
+<defs>
+<radialGradient id="face" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a332e"/><stop offset=".6" stop-color="#221d1a"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient>
+<filter id="stone" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="5" seed="8" result="t"/>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feColorMatrix in="t" values="1.9 0 0 0 -.3  1.8 0 0 0 -.3  1.7 0 0 0 -.3  0 0 0 0 1" result="g"/>
+<feBlend in="d" in2="g" mode="multiply" result="m"/><feComposite in="m" in2="d" operator="in"/></filter>
+<path id="ring" d="M42,200 a158,158 0 1,1 316,0 a158,158 0 1,1 -316,0"/>
+</defs>
+<g id="dialart" filter="url(#stone)"></g>
+</svg>
+<svg id="hand" viewBox="0 0 400 400" aria-hidden="true">
+<defs>
+<linearGradient id="bn"><stop offset="0" stop-color="#e0d4b6"/><stop offset=".4" stop-color="#b3a482"/><stop offset=".75" stop-color="#6b5c43"/><stop offset="1" stop-color="#2c2318"/></linearGradient>
+<linearGradient id="bd"><stop offset="0" stop-color="#a39471"/><stop offset=".5" stop-color="#6f6147"/><stop offset="1" stop-color="#1f1810"/></linearGradient>
+<linearGradient id="claw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b3a482"/><stop offset=".45" stop-color="#7a4a35"/><stop offset="1" stop-color="#8f120a"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#24201f"/><stop offset=".5" stop-color="#100e0e"/><stop offset="1" stop-color="#040404"/></linearGradient>
+<filter id="grit" x="-10%" y="-5%" width="120%" height="110%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="4" seed="3" result="t"/>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feColorMatrix in="t" values="2.2 0 0 0 -.25  2.1 0 0 0 -.28  1.9 0 0 0 -.28  0 0 0 0 1" result="g"/>
+<feBlend in="d" in2="g" mode="multiply" result="m"/><feComposite in="m" in2="d" operator="in"/></filter>
+</defs>
+<g id="shade" opacity=".6" transform="translate(7 9)"></g>
+<g id="handart" filter="url(#grit)"></g>
+</svg>
+</div>
+
+<div class="dist"><div id="dist">…</div><div class="lab" id="dlab">to the Styx</div></div>
+<div id="brg"></div>
+<div id="status" role="status">Seeking your place among the living…</div>
+<div class="row"><button id="go">Wake the compass</button><button class="ghost" id="mus" aria-pressed="false">Play music</button></div>
+
+<details id="tgt">
+<summary>Change the destination</summary>
+<p class="note">Paste a pair like -30.5834762, 152.2130817 into Latitude and it fills both.</p>
+<div class="f">
+<label class="w">Name<input id="n" autocomplete="off"></label>
+<label>Latitude<input id="la" autocomplete="off"></label>
+<label>Longitude<input id="lo" autocomplete="off"></label>
+</div>
+<div class="row" style="margin-bottom:14px"><button class="ghost" id="save">Save</button><button class="ghost" id="reset">Back to the Styx</button></div>
+</details>
+</main>
+
+<script>
+{
+const DEF={name:"Styx",lat:-30.5834762,lon:152.2130817};
+const $=id=>document.getElementById(id);
+const R=6371.0088,rad=Math.PI/180,C=200;
+let T=load(),me=null,head=null,geoOn=false,oriOn=false,smooth=null,hint='Tap “Wake the compass” and the hand will follow the way you face.';
+const shown={d:0,a:0};
+
+function valid(t){return isFinite(t.lat)&&isFinite(t.lon)&&Math.abs(t.lat)<=90&&Math.abs(t.lon)<=180}
+function load(){
+  try{const q=new URLSearchParams(location.search);
+    if(q.has('lat')&&q.has('lon')){const t={name:q.get('name')||'Target',lat:+q.get('lat'),lon:+q.get('lon')};if(valid(t))return t}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('styxTarget'));if(s&&valid(s))return s}catch(e){}
+  return {...DEF};
+}
+const isStyx=()=>T.lat===DEF.lat&&T.lon===DEF.lon;
+const label=()=>isStyx()?'the Styx':T.name;
+function fillT(){
+  $('n').value=T.name;$('la').value=T.lat;$('lo').value=T.lon;
+  $('tname').textContent=isStyx()?'The way to the river of the dead':'The way to '+T.name;
+  $('dlab').textContent='to '+label();
+}
+function bearing(a,b){
+  const p1=a.lat*rad,p2=b.lat*rad,dl=(b.lon-a.lon)*rad;
+  const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  return (Math.atan2(y,x)/rad+360)%360;
+}
+function dist(a,b){
+  const p1=a.lat*rad,p2=b.lat*rad,dp=p2-p1,dl=(b.lon-a.lon)*rad;
+  const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+const card=d=>['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(d/45)%8];
+const fmtD=k=>k<1?Math.round(k*1000)+' m':k<100?k.toFixed(1)+' km':Math.round(k).toLocaleString('en')+' km';
+const P=(r,deg)=>[C+r*Math.sin(deg*rad),C-r*Math.cos(deg*rad)].map(n=>+n.toFixed(1));
+
+/* dial: cracked slab, worn Greek key, inscription, gouged ticks */
+{
+  let s=`<circle cx="200" cy="200" r="195" fill="#17120f" stroke="#000" stroke-width="3"/><circle cx="200" cy="200" r="189" fill="url(#face)"/>`;
+  const key=[[0,0],[0,1],[.8,1],[.8,.25],[.35,.25],[.35,.6],[.55,.6]];
+  for(let u=0;u<36;u++){
+    if([5,6,17,28].includes(u))continue; // broken away
+    s+=`<polyline points="${key.map(([t,v])=>P(173+v*13,(u+t)*10).join()).join(' ')}" fill="none" stroke="#75614a" stroke-width="1.8"/>`;
+  }
+  s+=`<circle cx="200" cy="200" r="170" fill="none" stroke="#5d4c3a" stroke-width="1.5"/>`;
+  for(let i=0;i<360;i+=5){
+    const L=i%90===0?0:i%30===0?16:i%10===0?9:5;if(!L)continue;
+    const [a,b]=P(148,i),[c,d]=P(148-L,i);
+    s+=`<path d="M${a} ${b}L${c} ${d}" stroke="#a3967c" stroke-width="${i%30?1.4:3}"/>`;
+  }
+  s+=`<text font-family="'IM Fell English',Georgia,serif" font-size="13" fill="#8d7657"><textPath href="#ring" textLength="984" lengthAdjust="spacing">ΣΤΥΞ · MEMENTO MORI · ΣΤΥΓΟΣ ΥΔΩΡ · OMNIA MORS AEQUAT · ΧΑΡΩΝ · </textPath></text>`;
+  [['N',0],['E',90],['S',180],['W',270]].forEach(([t,d])=>{
+    const [x,y]=P(130,d);
+    s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="'Pirata One',serif" font-size="40" fill="${t==='N'?'#c4200f':'#b8ab90'}" transform="rotate(${d} ${x} ${y})">${t}</text>`;
+  });
+  // cracks: dark gouge with a pale lip
+  ['M52 78L84 104 92 131 128 150 139 176','M92 131L74 158 78 180','M352 262L316 252 298 268 262 262','M298 268L290 300 304 332','M262 22L254 58 268 84 258 112','M118 366L132 330 122 304'].forEach(d=>{
+    s+=`<path d="${d}" fill="none" stroke="#5e5146" stroke-width="1.2" transform="translate(1.6 1.6)"/><path d="${d}" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="bevel"/>`;
+  });
+  $('dialart').innerHTML=s;
+}
+
+/* the hand: every bone is drawn from joint to joint */
+{
+  const bone=(x1,y1,x2,y2,w,f='bn')=>{
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(x2-x1,y1-y2)/rad,h=w/2,s=h*.52,n=v=>v.toFixed(1);
+    const side=(k)=>k>0
+      ?`C${n(-h*1.15)} ${n(-h)} ${n(-s)} ${n(-h*1.5)} ${n(-s)} ${n(-L*.45)} C${n(-s)} ${n(-L+h*1.7)} ${n(-h)} ${n(-L+h*1.3)} ${n(-h*.95)} ${n(-L+h*.5)} Q${n(-h*.6)} ${n(-L-h*.25)} 0 ${n(-L+h*.2)} Q${n(h*.6)} ${n(-L-h*.25)} ${n(h*.95)} ${n(-L+h*.5)}`
+      :`C${n(h)} ${n(-L+h*1.3)} ${n(s)} ${n(-L+h*1.7)} ${n(s)} ${n(-L*.45)} C${n(s)} ${n(-h*1.5)} ${n(h*1.15)} ${n(-h)} ${n(h)} ${n(-h*.3)} Q${n(h*.5)} ${n(h*.45)} 0 ${n(h*.1)} Q${n(-h*.5)} ${n(h*.45)} ${n(-h)} ${n(-h*.3)}Z`;
+    return `<g transform="translate(${x1} ${y1}) rotate(${a.toFixed(1)})"><path d="M${n(-h)} ${n(-h*.3)}${side(1)}${side(-1)}" fill="url(#${f})" stroke="#080504" stroke-width="1.6"/><path d="M${n(-s*.1)} ${n(-L*.3)}L${n(s*.25)} ${n(-L*.5)} ${n(-s*.15)} ${n(-L*.66)}" fill="none" stroke="#1b130c" stroke-width=".9"/></g>`;
+  };
+  const claw=(x1,y1,x2,y2,w,f='claw')=>{
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(x2-x1,y1-y2)/rad,h=w/2;
+    return `<path transform="translate(${x1} ${y1}) rotate(${a.toFixed(1)})" d="M${-h} -1C${-h*1.1} ${-h*1.2} ${-h*.5} ${-L*.4} ${-h*.5} ${-L*.6}L0 ${-L}L${h*.5} ${-L*.6}C${h*.5} ${-L*.4} ${h*1.1} ${-h*1.2} ${h} -1Q0 ${h*.6} ${-h} -1Z" fill="url(#${f})" stroke="#080504" stroke-width="1.6"/>`;
+  };
+  const carpal=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="url(#bn)" stroke="#080504" stroke-width="1.6"/>`;
+  const art=
+    // forearm
+    bone(214,352,212,274,19)+bone(240,352,238,276,15,'bd')+
+    // carpals
+    carpal(207,264,10,8,-20)+carpal(224,266,9,8,10)+carpal(240,263,9,8,25)+carpal(202,249,9,7,-10)+carpal(217,250,8,8,0)+carpal(231,250,8,8,10)+carpal(246,250,8,7,30)+
+    // palm bones
+    bone(247,244,264,192,13,'bd')+bone(234,242,246,182,14,'bd')+bone(219,242,225,174,15)+bone(203,242,200,170,16)+
+    // three curled fingers: up to the knuckle, then folded back over the palm
+    bone(264,190,271,158,12,'bd')+bone(246,179,251,140,13,'bd')+bone(225,171,227,130,14,'bd')+
+    bone(273,158,262,184,11)+bone(253,139,244,170,12)+bone(229,129,222,162,13)+
+    claw(261,185,251,204,9,'bn')+claw(243,171,235,194,10,'bn')+claw(221,163,216,188,11,'bn')+
+    // thumb, laid across
+    bone(196,247,172,208,16)+bone(171,205,180,174,14)+claw(181,172,200,149,12,'bn')+
+    // the pointing finger
+    bone(200,167,200,116,16)+bone(200,113,200,78,14)+claw(200,76,200,34,13)+
+    // torn sleeve
+    `<path d="M194 306L200 290 207 303 214 284 222 301 230 287 238 304 247 289 252 309 262 330 257 344 268 362 256 366 252 388 243 372 234 394 226 374 216 396 208 372 196 386 194 364 182 360 190 340 184 326Z" fill="url(#cloth)" stroke="#000" stroke-width="1.5"/>
+    <path d="M207 306L203 360M222 306L220 372M237 308L240 366M249 314L252 352" stroke="#000" stroke-width="2.4" fill="none"/><path d="M204 306L199 352M219 306L216 366M234 309L236 360" stroke="#3a3431" stroke-width="1" fill="none"/>`;
+  $('handart').innerHTML=art;
+  $('shade').innerHTML=art.replace(/fill="url\([^)]*\)"/g,'fill="#000"').replace(/stroke="#[0-9a-f]+"/g,'stroke="#000"');
+}
+
+$('ash').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37)%100}%;--dx:${((i*53)%80)-40}px;animation-duration:${14+(i*13)%12}s;animation-delay:${-(i*2.3)%20}s"></i>`).join('');
+
+/* compass */
+function turn(k,t){const d=((t-shown[k])%360+540)%360-180;return shown[k]+=d}
+function status(t,c){const s=$('status');if(s.textContent!==t)s.textContent=t;s.className=c||''}
+function render(){
+  const h=head==null?0:head;
+  $('dial').style.transform=`rotate(${turn('d',-h)}deg)`;
+  if(!me)return;
+  const b=bearing(me,T),k=dist(me,T);
+  $('dist').textContent=fmtD(k);
+  $('brg').textContent=`Bearing ${Math.round(b)%360}°, ${card(b)}`;
+  $('hand').style.transform=`rotate(${turn('a',b-h)}deg)`;
+  if(k<.05)return status('You have arrived. The ferryman awaits.','ok');
+  if(head==null)return status(hint);
+  const off=((b-h)%360+540)%360-180;
+  if(Math.abs(off)<=5)status('You face '+label()+'. Walk on.','ok');
+  else status(`Turn ${off>0?'right':'left'} ${Math.round(Math.abs(off))}°`);
+}
+function onOri(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;
+  if(h==null)return;
+  if(smooth==null)smooth=h;else{const d=((h-smooth)%360+540)%360-180;smooth=(smooth+d*.25+360)%360}
+  head=smooth;$('go').hidden=true;render();
+}
+function listen(){
+  if(oriOn)return;oriOn=true;
+  addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);
+}
+function startGeo(){
+  if(geoOn)return;
+  if(!navigator.geolocation)return status('This browser cannot tell where you are.','warn');
+  geoOn=true;
+  navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude};render()},err=>{
+    if(err.code===1){
+      geoOn=false;
+      status(self!==top?'This viewer blocks location, so the hand cannot find its way here. Open the page at its own web address.':'Location is not allowed. Allow it for this site in Settings, then reload.','warn');
+    }else if(!me)status('Still seeking you. Step into the open sky.','warn');
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+const asks=typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
+async function wake(){
+  if(!music.on)music.start();   // both need this same tap on iPhone
+  let ok=true;
+  if(asks){try{ok=await DeviceOrientationEvent.requestPermission()==='granted'}catch(e){ok=false}}
+  startGeo();
+  if(!ok){hint='The compass was not allowed. North is up on the dial.';return render()}
+  listen();
+  setTimeout(()=>{if(head==null){hint='No compass reading on this device. North is up on the dial.';render()}},3000);
+}
+
+/* music: an original piece, played live by the page. Slow D minor: plucked strings, choir, wind, drum and bell */
+const music=(()=>{
+  let ctx,out,wet,timer,next=0,step=0;
+  const cache={},BEAT=60/58/2;
+  const hz=m=>440*2**((m-69)/12);
+  const CH=[[38,45,50,53,57,64],[34,46,50,53,57,64],[43,46,50,55,58,61],[33,45,49,52,58,61],
+            [38,45,50,53,57,65],[39,46,51,55,58,62],[43,46,50,52,58,62],[33,45,49,55,58,64]];
+  const PAT=[0,2,3,4,-1,3,5,-1, 1,3,4,-1,2,-1,3,-1];
+  const TUNE={18:69,22:68,26:69,34:70,40:67,50:64,56:61,82:74,86:73,90:69,98:70,104:67,114:65,118:64,122:61};
+  function pluck(m){ // plucked string, Karplus-Strong
+    if(cache[m])return cache[m];
+    const sr=ctx.sampleRate,n=Math.floor(sr*3.2),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),N=Math.round(sr/hz(m));
+    let p=0;for(let i=0;i<N;i++){p=p*.55+(Math.random()*2-1)*.45;d[i]=p}
+    for(let i=N;i<n;i++)d[i]=.4985*(d[i-N]+(d[i-N-1]||0));
+    for(let i=0;i<n;i++)d[i]*=Math.min(1,(n-i)/(sr*.4));
+    return cache[m]=b;
+  }
+  function env(g,t,a,peak,len){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len)}
+  function send(n,dry,w){const a=ctx.createGain(),b=ctx.createGain();a.gain.value=dry;b.gain.value=w;n.connect(a).connect(out);n.connect(b).connect(wet)}
+  function string(m,t,v){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=pluck(m);g.gain.value=v;s.connect(g);send(g,.8,.55);s.start(t)}
+  function choir(ns,t,len){
+    const f=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),g=ctx.createGain();
+    f.type='lowpass';f.frequency.value=850;f2.type='peaking';f2.frequency.value=560;f2.gain.value=9;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+len*.45);g.gain.linearRampToValueAtTime(0,t+len*1.15);
+    ns.forEach(m=>[-7,6].forEach(c=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=c;o.connect(f);o.start(t);o.stop(t+len*1.2)}));
+    f.connect(f2).connect(g);send(g,.4,.9);
+  }
+  function drum(t,v){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.25);env(g,t,.005,v,1.1);o.connect(g);send(g,.9,.5);o.start(t);o.stop(t+1.2)}
+  function bell(t){[1,2.02,2.41,3.02,4.53].forEach((r,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=146.8*r;env(g,t,.006,.11/(i+1),7-i);o.connect(g);send(g,.35,.8);o.start(t);o.stop(t+7.1)})}
+  function play(i,t){
+    const bar=Math.floor(i/16),c=CH[bar%8],k=i%16;
+    if(k===0){choir([c[1],c[2],c[3],c[4]].map(m=>m+(bar%16>7?12:0)),t,BEAT*16);string(c[0]+(c[0]<36?12:0),t,.75);drum(t,.5)}
+    if(k===10&&bar%2)drum(t,.28);
+    if(i%64===0)bell(t);
+    const p=PAT[k];
+    if(p>=0&&Math.random()>.1)string(c[p]+(c[p]<40?12:0),t+Math.random()*.02,.34+Math.random()*.14);
+    const m=TUNE[i%128];if(m)string(m,t,.62);
+  }
+  function build(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    out=ctx.createGain();out.gain.value=0;
+    const comp=ctx.createDynamicsCompressor();out.connect(comp).connect(ctx.destination);
+    wet=ctx.createConvolver();
+    const sr=ctx.sampleRate,n=Math.floor(sr*4),ir=ctx.createBuffer(2,n,sr);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let p=0;for(let i=0;i<n;i++){p=p*.6+(Math.random()*2-1)*.4;d[i]=p*(1-i/n)**3.2}}
+    wet.buffer=ir;wet.connect(out);
+    // wind
+    const wb=ctx.createBuffer(1,sr*4,sr),d=wb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const w=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();
+    w.buffer=wb;w.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=2.5;g.gain.value=.035;l.frequency.value=.07;lg.gain.value=220;
+    l.connect(lg).connect(f.frequency);w.connect(f).connect(g).connect(out);w.start();l.start();
+  }
+  const tick=()=>{if(ctx.state!=='running')return;if(next<ctx.currentTime)next=ctx.currentTime+.08;while(next<ctx.currentTime+.6){play(step++,next);next+=BEAT}};
+  const show=()=>{$('mus').textContent=api.on?'Silence music':'Play music';$('mus').setAttribute('aria-pressed',api.on)};
+  const fade=(v,s)=>{const g=out.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)};
+  const api={on:false,
+    start(){try{if(!ctx)build();ctx.resume().catch(()=>{});fade(.9,2.5);clearInterval(timer);timer=setInterval(tick,150);api.on=true}catch(e){status('Music cannot play in this browser.','warn')}show()},
+    stop(){api.on=false;clearInterval(timer);fade(0,.6);setTimeout(()=>{if(!api.on)ctx.suspend()},700);show()},
+    get ctx(){return ctx},get out(){return out}};
+  document.addEventListener('visibilitychange',()=>{if(ctx&&api.on)document.hidden?ctx.suspend():ctx.resume().catch(()=>{})});
+  return api;
+})();
+$('mus').addEventListener('click',()=>music.on?music.stop():music.start());
+
+/* destination */
+const num=v=>parseFloat(String(v).replace(',','.'));
+$('la').addEventListener('input',e=>{const m=e.target.value.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);if(m){$('la').value=m[1];$('lo').value=m[2]}});
+$('save').addEventListener('click',()=>{
+  const t={name:$('n').value.trim()||'Target',lat:num($('la').value),lon:num($('lo').value)};
+  if(!valid(t))return status('Those are not valid coordinates.','warn');
+  T=t;try{localStorage.setItem('styxTarget',JSON.stringify(T))}catch(e){}
+  fillT();render();
+});
+$('reset').addEventListener('click',()=>{T={...DEF};try{localStorage.removeItem('styxTarget')}catch(e){}fillT();render()});
+$('go').addEventListener('click',wake);
+
+fillT();
+startGeo();
+if(!asks)listen();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
