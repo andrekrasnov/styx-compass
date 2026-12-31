@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Styx compass</title>
-<meta name="claude:search" content="An iPhone app page in three parts: a landing screen with a hooded ferryman figure and two hooded rats in a moonlit graveyard, a short film started by the button To the river of the dead, and a compass. The compass is carved into a leaning, mossy standing stone on a misty hillside above a dark river: its skeleton hand always points toward one saved spot, the river Styx, with the distance in the sky above and the bearing below in carved letters. It finds the phone's position on its own, turns with the phone's compass and plays a slow, dark piano theme. Also known as a homing compass, memento mori compass or direction finder.">
+<meta name="claude:search" content="An iPhone app page in three parts: a landing screen with a hooded ferryman figure and two hooded rats in a moonlit graveyard, a short film started by the button To the river of the dead, and a compass. The compass is carved into a leaning, mossy standing stone on a misty hillside above a dark river: its round stone disc turns with the phone so that the skeleton hand fixed to it always points toward one saved spot, the river Styx, with the distance in the sky above and the bearing below in carved letters. It finds the phone's position on its own, turns with the phone's compass and plays a slow, dark piano theme. Also known as a homing compass, memento mori compass or direction finder.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,11 +34,21 @@ canvas,img{display:block}
 .cut{left:50%;transform:translate(-50%,-50%)}
 #dist{top:calc(306*var(--u))}#dlab{top:calc(402*var(--u))}#brg{top:calc(1610*var(--u))}
 #status{top:calc(1636*var(--u));transform:translate(-50%,0)}
-.pt,#hand,#shade{will-change:transform}
-.pt{left:calc(342*var(--u));top:calc(1117*var(--u));width:calc(84*var(--u));margin:calc(-42*var(--u)) 0 0 calc(-42*var(--u));filter:drop-shadow(0 1px 1px #000c)}
-#hand{left:calc(292*var(--u));top:calc(916*var(--u));width:calc(124*var(--u));height:calc(414*var(--u));transform-origin:calc(50*var(--u)) calc(201*var(--u))}
-#shadebox{left:calc(277*var(--u));top:calc(904*var(--u));opacity:.85} /* light falls from the upper left whichever way the hand turns */
-#shade{position:absolute;left:0;top:0;width:calc(164*var(--u));height:calc(454*var(--u));transform-origin:calc(70*var(--u)) calc(221*var(--u))}
+/* the disc: one piece of stone carrying marks, letters and hand; seen slightly tall, like its groove. The light on it stays still */
+#dial{left:calc(337*var(--u));top:calc(1118*var(--u));width:0;height:0;transform:scaleY(1.047)}
+#dial *{position:absolute}
+#disc,#spin,#shade{will-change:transform}
+#disc{left:calc(-191*var(--u));top:calc(-191*var(--u));width:calc(382*var(--u));height:calc(382*var(--u));background:url(disc.jpg) 0 0/100% 100%;-webkit-mask:radial-gradient(closest-side,#000 98.4%,#0000);mask:radial-gradient(closest-side,#000 98.4%,#0000)}
+#light{left:calc(-210.1*var(--u));top:calc(-210.1*var(--u));width:calc(420.2*var(--u));height:calc(420.2*var(--u))}
+#spin{left:0;top:0;width:0;height:0}
+/* letters: each stands on its own long mark, foot toward the nail */
+.pt{left:calc(-23.4*var(--u));top:calc(-23.4*var(--u));width:calc(46.8*var(--u));transform:rotate(var(--a)) translateY(calc(-138.5*var(--u)))}
+/* the hand turns about its wrist, where the nail is */
+#hand{left:calc(-46*var(--u));top:calc(-174.9*var(--u));width:calc(86.8*var(--u));height:calc(276.8*var(--u));transform-origin:calc(46*var(--u)) calc(174.9*var(--u))}
+#shadebox{left:calc(4*var(--u));top:calc(6*var(--u));opacity:.85}
+#shade{left:calc(-60*var(--u));top:calc(-188.3*var(--u));width:calc(114.8*var(--u));height:calc(303.5*var(--u));transform-origin:calc(60*var(--u)) calc(188.3*var(--u))}
+#nail{left:calc(-13.5*var(--u));top:calc(-13.5*var(--u));width:calc(27*var(--u))}
+#glint{left:calc(-10*var(--u));top:calc(-10*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffeedd38,#0000 38%),radial-gradient(circle at 36% 32%,#0000 50%,#0006 100%)}
 #go{left:50%;top:calc(1490*var(--u));transform:translate(-50%,-50%);min-height:52px;padding:0 24px;white-space:nowrap;cursor:pointer;color:#e2d8c8;font:500 21px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;background:#0b0e12f2;border:2px solid #7d7468;border-radius:2px;box-shadow:0 0 0 4px #0b0e12,0 0 0 5px #4a453e,0 8px 24px #000}
 #go[hidden]{display:none}
 #go:active{filter:brightness(1.35)}
@@ -72,9 +82,10 @@ button:focus-visible{outline:2px solid #c9402c;outline-offset:4px}
 <div id="far"></div>
 <div id="scene"><div id="view"></div>
 <div id="dist" class="cut"></div><div id="dlab" class="cut"></div>
-<img id="N" class="pt" src="letter-n.png" alt=""><img id="E" class="pt" src="letter-e.png" alt=""><img id="S" class="pt" src="letter-s.png" alt=""><img id="West" class="pt" src="letter-w.png" alt="">
-<div id="shadebox" aria-hidden="true"><img id="shade" src="bones-shade.png" alt=""></div>
-<img id="hand" src="bones.png" alt="Skeleton hand pointing to the Styx">
+<div id="dial"><div id="disc"></div><img id="light" src="light.png" alt="">
+<div id="shadebox" aria-hidden="true"><img id="shade" src="hand-shade.png" alt=""></div>
+<div id="spin"><img class="pt" style="--a:0deg" src="mark-n.png" alt=""><img class="pt" style="--a:90deg" src="mark-e.png" alt=""><img class="pt" style="--a:180deg" src="mark-s.png" alt=""><img class="pt" style="--a:270deg" src="mark-w.png" alt="">
+<img id="hand" src="hand-nailed.png" alt="Skeleton hand pointing to the Styx"><img id="nail" src="nail.png" alt=""></div><div id="glint"></div></div>
 <div id="brg" class="cut"></div><div id="status" class="cut" role="status"></div>
 <button id="go" hidden>Wake the compass</button>
 </div>
@@ -152,14 +163,14 @@ function status(t,c){
   const s=t.length>70?33:t.length>32?39:45,lines=wrap(t.toUpperCase(),s===45?40:s===39?32:40);
   cut('status',t,v=>carve(v,lines.map(l=>[[l,s]]),{ls:.05,max:710,tint:c==='ok'||c==='warn'?RED:PALE}),c);
 }
-const PTS=[['N',0],['E',90],['S',180],['West',270]];
+
 function redraw(){for(const [id,c] of Object.entries(cuts))if(c.say)c.make($(id).lastChild);place()}
 
 /* ---------- motion ---------- */
 const now={d:0,a:0},still=matchMedia('(prefers-reduced-motion:reduce)').matches;let want=0,last=0;
-function place(){
-  const u=unit();$('hand').style.transform=$('shade').style.transform=`rotate(${now.a}deg) scale(.95)`;
-  for(const [id,a] of PTS){const r=(a+now.d)*rad;$(id).style.transform=`translate(${Math.sin(r)*136*u}px,${-Math.cos(r)*136*u}px) rotate(${40*Math.sin(2*r)}deg)`} // letters lean with the ring but never turn upside down
+function place(){ // the whole disc turns; the hand is nailed to it at the bearing of the Styx, so it aims there as the disc comes round
+  const lean=2.36; // brings the finger tip exactly over the bearing
+  $('disc').style.transform=$('spin').style.transform=`rotate(${now.d}deg)`;$('hand').style.transform=`rotate(${now.a-now.d+lean}deg)`;$('shade').style.transform=`rotate(${now.a+lean}deg)`;
 }
 function paint(){if(!want)want=requestAnimationFrame(frame)}
 function frame(t){
@@ -186,7 +197,7 @@ const fmtD=k=>k<1?Math.round(k*1000)+' m':k<100?k.toFixed(1)+' km':Math.round(k)
 function turn(k,t){const d=((t-shown[k])%360+540)%360-180;return shown[k]+=d}
 function render(){
   const h=head==null?0:head;turn('d',-h);
-  if(!me)return paint();
+  if(!me){turn('a',-h);return paint()}
   const b=bearing(me,T),k=dist(me,T);setDist(...fmtD(k).toUpperCase().split(' '));
   setBrg(`Bearing ${Math.round(b)%360}°, ${card(b)}`);turn('a',b-h);paint();
   if(k<.05)return status('You have arrived. The ferryman awaits.','ok');
